@@ -3,8 +3,7 @@ name: Build IPA
 # Repo needs only this file (.github/workflows/build-ipa.yml) plus Music.zip in the root.
 # Run it from the repo's "Actions" tab → "Build IPA" → "Run workflow".
 # Produces UNSIGNED .ipa files. LiveContainer signs and runs them itself, so you need no Apple account.
-#   Music.ipa                 – for LiveContainer (no widget extension; LiveContainer can't host extensions)
-#   Music-with-widgets.ipa  – includes the widget / Live Activity extension (for normal sideloading tools)
+#   Music.ipa  – one file, widget / Live Activity extension included (if the signing tool can't host it, the widget just doesn't show)
 
 on:
   workflow_dispatch:
@@ -78,13 +77,9 @@ jobs:
           if [ -z "$APP_PATH" ]; then echo "::error::No .app was produced"; exit 1; fi
           APP_NAME=$(basename "$APP_PATH" .app)
 
-          # 1) full IPA (with the widget extension)
+          # One IPA, widget extension included
           rm -rf Payload; mkdir Payload
           cp -R "$APP_PATH" Payload/
-          zip -qry "$APP_NAME-with-widgets.ipa" Payload
-
-          # 2) LiveContainer IPA (extensions stripped)
-          rm -rf Payload/*.app/PlugIns
           zip -qry "$APP_NAME.ipa" Payload
 
           echo "IPA_NAME=$APP_NAME.ipa" >> "$GITHUB_ENV"
@@ -114,8 +109,7 @@ jobs:
           cat > notes.md <<NOTES
           Unsigned IPA builds for LiveContainer / sideloading.
 
-          - **${APP_NAME}.ipa** – use this one in LiveContainer.
-          - **${APP_NAME}-with-widgets.ipa** – includes the widget / Live Activity extension (needs a normal signing tool).
+          - **${APP_NAME}.ipa** – the app, with the widget / Live Activity extension included.
 
           On your iPhone: download the IPA, then in LiveContainer tap **+** and pick it from Files.
           NOTES
