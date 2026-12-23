@@ -12,13 +12,17 @@ on:
         description: "Also attach the IPAs to a GitHub Release (easiest way to download on your iPhone)"
         type: boolean
         default: true
+      runner:
+        description: "Mac runner (macos-26 is often busy; macos-15 also has Xcode 26)"
+        type: string
+        default: "macos-26"
 
 permissions:
   contents: write
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - name: Check out
