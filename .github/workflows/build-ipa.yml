@@ -117,10 +117,13 @@ jobs:
 
           On your iPhone: download the IPA, then in LiveContainer tap **+** and pick it from Files.
           NOTES
+          for try in 1 2 3 4 5; do
           gh release create "build-${{ github.run_number }}" ./*.ipa \
-            --title "Build ${{ github.run_number }}" \
-            --notes-file notes.md \
-            --target "${{ github.sha }}" \
-            --latest
+                      --title "Build ${{ github.run_number }}" \
+                      --notes-file notes.md \
+                      --target "${{ github.sha }}" \
+                      --latest && break
+          echo "release attempt $try failed, retrying"; sleep 20; gh release delete "build-${{ github.run_number }}" -y --cleanup-tag >/dev/null 2>&1 || true
+          done
           echo "### Download your IPA" >> "$GITHUB_STEP_SUMMARY"
           echo "${{ github.server_url }}/${{ github.repository }}/releases/tag/build-${{ github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
